@@ -11,6 +11,7 @@ import { generateMockRides, PROVIDERS } from "@/lib/data";
 import type { SearchResults } from "@/lib/types";
 import { SearchPanel } from "@/components/search-panel";
 import { ResultsPanel } from "@/components/results-panel";
+import { getSuggestedDestinations } from "@/lib/geocoding";
 
 export const searchSchema = z.object({
   startLocation: z.string().min(3, "Please enter a valid start location."),
@@ -26,21 +27,27 @@ export const searchSchema = z.object({
 export function RideFinder() {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<SearchResults | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof searchSchema>>({
     resolver: zodResolver(searchSchema),
     defaultValues: {
       startLocation: "Midtown, New York",
-      destination: "JFK Airport, New York",
+      destination: "",
       groupSize: 1,
       providers: PROVIDERS.map((p) => p.id),
     },
   });
 
+  const handleLocationUpdate = async (location: string) => {
+    setSuggestions(await getSuggestedDestinations(location));
+  };
+  
   async function onSubmit(values: z.infer<typeof searchSchema>) {
     setLoading(true);
     setResults(null);
+    setSuggestions([]);
 
     const commonInput = {
       startLocation: values.startLocation,
@@ -84,7 +91,7 @@ export function RideFinder() {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <div className="grid lg:grid-cols-[400px_1fr] lg:gap-8 xl:gap-12">
-          <SearchPanel loading={loading} />
+          <SearchPanel loading={loading} onLocationUpdate={handleLocationUpdate} suggestions={suggestions} />
           <ResultsPanel loading={loading} results={results} />
         </div>
       </form>

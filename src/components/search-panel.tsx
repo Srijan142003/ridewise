@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormContext } from "react-hook-form";
-import { MapPin, Users, Filter, Sparkles, LocateFixed, Loader2 } from "lucide-react";
+import { MapPin, Users, Filter, Sparkles, LocateFixed, Loader2, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -25,12 +25,16 @@ import { searchSchema } from "./ride-finder";
 import { PROVIDERS } from "@/lib/data";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { reverseGeocode } from "@/lib/geocoding";
+import { Badge } from "./ui/badge";
 
 interface SearchPanelProps {
   loading: boolean;
+  onLocationUpdate: (location: string) => void;
+  suggestions: string[];
 }
 
-export function SearchPanel({ loading }: SearchPanelProps) {
+export function SearchPanel({ loading, onLocationUpdate, suggestions }: SearchPanelProps) {
   const form = useFormContext<z.infer<typeof searchSchema>>();
   const [isLocating, setIsLocating] = useState(false);
   const { toast } = useToast();
@@ -48,16 +52,25 @@ export function SearchPanel({ loading }: SearchPanelProps) {
     }
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
         const { latitude, longitude } = position.coords;
-        // Simple reverse geocoding placeholder.
-        // In a real app, you'd use a geocoding service.
-        form.setValue("startLocation", `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`, { shouldValidate: true });
-        toast({
-          title: "Location Found!",
-          description: "Your starting point has been set.",
-        });
-        setIsLocating(false);
+        try {
+          const address = await reverseGeocode({ latitude, longitude });
+          form.setValue("startLocation", address, { shouldValidate: true });
+          onLocationUpdate(address);
+          toast({
+            title: "Location Found!",
+            description: "Your starting point has been set.",
+          });
+        } catch (error) {
+           toast({
+            variant: "destructive",
+            title: "Could not get address",
+            description: "Failed to fetch address for your location.",
+          });
+        } finally {
+            setIsLocating(false);
+        }
       },
       (error) => {
         let description = "An unknown error occurred.";
@@ -81,6 +94,9 @@ export function SearchPanel({ loading }: SearchPanelProps) {
     );
   };
 
+  const handleSuggestionClick = (suggestion: string) => {
+    form.setValue("destination", suggestion, { shouldValidate: true });
+  }
 
   return (
     <Card className="lg:sticky lg:top-24">
@@ -140,6 +156,20 @@ export function SearchPanel({ loading }: SearchPanelProps) {
             )}
           />
         </div>
+        
+        {suggestions.length > 0 && (
+          <div className="space-y-3">
+             <FormLabel className="flex items-center gap-2">
+                <Compass className="h-4 w-4 text-muted-foreground" />
+                Suggestions for you
+              </FormLabel>
+              <div className="flex flex-wrap gap-2">
+                {suggestions.map((s) => (
+                    <Badge key={s} variant="outline" className="cursor-pointer hover:bg-accent" onClick={() => handleSuggestionClick(s)}>{s}</Badge>
+                ))}
+              </div>
+          </div>
+        )}
 
         <FormField
           control={form.control}
