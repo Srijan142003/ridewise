@@ -30,7 +30,6 @@ import {
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Progress } from "./ui/progress";
-import { MapView } from "./map-view";
 import dynamic from 'next/dynamic';
 
 const DynamicMapView = dynamic(() => import('./map-view').then(mod => mod.MapView), {
@@ -238,3 +237,5 @@ function LoadingSkeletons() {
     </div>
   );
 }
+
+    
