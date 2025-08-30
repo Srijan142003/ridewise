@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
 import { LatLngExpression, LatLngBounds } from 'leaflet';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 // Leaflet's default icons are not easily available in Next.js, so we create custom ones.
 import L from 'leaflet';
@@ -38,6 +38,12 @@ function ChangeView({ bounds }: { bounds: LatLngBounds }) {
 }
 
 export function MapView({ startCoords, destinationCoords }: MapViewProps) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const startPosition: LatLngExpression = startCoords;
   const destinationPosition: LatLngExpression = destinationCoords;
 
@@ -51,21 +57,24 @@ export function MapView({ startCoords, destinationCoords }: MapViewProps) {
       </CardHeader>
       <CardContent>
         <div className="relative w-full h-96 rounded-lg overflow-hidden border">
-           <MapContainer
-            center={startPosition}
-            zoom={13}
-            scrollWheelZoom={false}
-            style={{ height: '100%', width: '100%' }}
-           >
-            <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            <Marker position={startPosition} icon={startIcon} />
-            <Marker position={destinationPosition} icon={endIcon} />
-            <Polyline positions={[startPosition, destinationPosition]} color="blue" />
-            <ChangeView bounds={bounds} />
-           </MapContainer>
+           {isClient && (
+             <MapContainer
+              key={`${startCoords.join(',')}-${destinationCoords.join(',')}`}
+              center={startPosition}
+              zoom={13}
+              scrollWheelZoom={false}
+              style={{ height: '100%', width: '100%' }}
+             >
+              <TileLayer
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              <Marker position={startPosition} icon={startIcon} />
+              <Marker position={destinationPosition} icon={endIcon} />
+              <Polyline positions={[startPosition, destinationPosition]} color="blue" />
+              <ChangeView bounds={bounds} />
+             </MapContainer>
+           )}
         </div>
       </CardContent>
     </Card>
