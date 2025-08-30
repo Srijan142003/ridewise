@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { getOptimalRoute, getRideTypeEstimate } from "@/app/actions";
+import { getOptimalRoute, getRideTypeEstimate, getMapImage } from "@/app/actions";
 import { generateMockRides, PROVIDERS } from "@/lib/data";
 import type { SearchResults } from "@/lib/types";
 import { SearchPanel } from "@/components/search-panel";
@@ -58,14 +58,20 @@ export function RideFinder() {
       destinationLocation: values.destination,
     };
 
+    const mapInput = {
+        startLocation: values.startLocation,
+        destination: values.destination,
+    }
+
     try {
-      const [optimalRouteRes, rideTypeRes] = await Promise.all([
+      const [optimalRouteRes, rideTypeRes, mapImageRes] = await Promise.all([
         getOptimalRoute({ ...commonInput, providers: values.providers }),
         getRideTypeEstimate({ ...commonInput, groupSize: values.groupSize }),
+        getMapImage(mapInput),
       ]);
 
-      if (optimalRouteRes.error || rideTypeRes.error) {
-        throw new Error(optimalRouteRes.error || rideTypeRes.error);
+      if (optimalRouteRes.error || rideTypeRes.error || mapImageRes.error) {
+        throw new Error(optimalRouteRes.error || rideTypeRes.error || mapImageRes.error);
       }
       
       const mockRides = generateMockRides(
@@ -79,6 +85,7 @@ export function RideFinder() {
         optimalRoute: optimalRouteRes.data,
         rideTypeEstimate: rideTypeRes.data,
         searchParams: values,
+        mapUrl: mapImageRes.data?.mapUrl || null,
       });
     } catch (error) {
       toast({

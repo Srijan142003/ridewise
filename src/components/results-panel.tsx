@@ -196,6 +196,7 @@ export function ResultsPanel({ loading, results }: ResultsPanelProps) {
             <MapView 
                 startLocation={results.searchParams.startLocation}
                 destination={results.searchParams.destination}
+                mapUrl={results.mapUrl}
             />
         )}
       </TabsContent>

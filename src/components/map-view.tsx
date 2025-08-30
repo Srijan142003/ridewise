@@ -3,13 +3,15 @@
 import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPin } from "lucide-react";
+import { Skeleton } from "./ui/skeleton";
 
 interface MapViewProps {
   startLocation: string;
   destination: string;
+  mapUrl: string | null;
 }
 
-export function MapView({ startLocation, destination }: MapViewProps) {
+export function MapView({ startLocation, destination, mapUrl }: MapViewProps) {
   return (
     <Card>
       <CardHeader>
@@ -17,13 +19,17 @@ export function MapView({ startLocation, destination }: MapViewProps) {
       </CardHeader>
       <CardContent>
         <div className="relative w-full h-96 rounded-lg overflow-hidden border">
-          <Image
-            src="https://picsum.photos/800/600"
-            alt="Map showing the route"
-            fill
-            style={{ objectFit: "cover" }}
-            data-ai-hint="map route"
-          />
+          {mapUrl ? (
+            <Image
+              src={mapUrl}
+              alt="Map showing the route"
+              fill
+              style={{ objectFit: "cover" }}
+              data-ai-hint="map route"
+            />
+          ) : (
+            <Skeleton className="w-full h-full" />
+          )}
           <div className="absolute top-4 left-4 bg-background/80 p-3 rounded-lg shadow-lg max-w-[50%]">
             <div className="flex items-start gap-2">
               <MapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
