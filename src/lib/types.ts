@@ -13,9 +13,14 @@ export type MockRide = {
   duration: number;
 };
 
+type SearchParams = z.infer<typeof searchSchema> & {
+    startCoords?: [number, number];
+    destinationCoords?: [number, number];
+};
+
 export type SearchResults = {
   rides: MockRide[];
   optimalRoute: OptimalRouteOutput | null;
   rideTypeEstimate: RideTypeEstimationOutput | null;
-  searchParams: z.infer<typeof searchSchema>;
+  searchParams: SearchParams;
 };

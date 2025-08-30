@@ -31,6 +31,13 @@ import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Progress } from "./ui/progress";
 import { MapView } from "./map-view";
+import dynamic from 'next/dynamic';
+
+const DynamicMapView = dynamic(() => import('./map-view').then(mod => mod.MapView), {
+  ssr: false,
+  loading: () => <Skeleton className="h-96 w-full" />,
+});
+
 
 interface ResultsPanelProps {
   loading: boolean;
@@ -192,12 +199,12 @@ export function ResultsPanel({ loading, results }: ResultsPanelProps) {
       </TabsContent>
 
       <TabsContent value="map-view" className="mt-4">
-        {results.searchParams && (
-            <MapView 
-                startLocation={results.searchParams.startLocation}
-                destination={results.searchParams.destination}
+        {results.searchParams.startCoords && results.searchParams.destinationCoords ? (
+            <DynamicMapView
+                startCoords={results.searchParams.startCoords}
+                destinationCoords={results.searchParams.destinationCoords}
             />
-        )}
+        ) : <p>Could not load map. Location coordinates are missing.</p>}
       </TabsContent>
     </Tabs>
   );

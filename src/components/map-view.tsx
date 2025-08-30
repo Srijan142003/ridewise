@@ -1,35 +1,48 @@
 "use client";
 
+import 'leaflet/dist/leaflet.css';
+import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
+import { LatLngExpression, LatLngBounds } from 'leaflet';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { MapPin } from "lucide-react";
-import { Skeleton } from "./ui/skeleton";
+import { useEffect } from 'react';
+
+// Leaflet's default icons are not easily available in Next.js, so we create custom ones.
+import L from 'leaflet';
+
+const createIcon = (color: string) => new L.Icon({
+    iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${color}.png`,
+    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41]
+});
+
+const startIcon = createIcon('green');
+const endIcon = createIcon('red');
+
 
 interface MapViewProps {
-  startLocation: string;
-  destination: string;
+  startCoords: [number, number];
+  destinationCoords: [number, number];
 }
 
-export function MapView({ startLocation, destination }: MapViewProps) {
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+function ChangeView({ bounds }: { bounds: LatLngBounds }) {
+    const map = useMap();
+    useEffect(() => {
+        if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+    }, [map, bounds]);
+    return null;
+}
 
-  if (!apiKey) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Route Map</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-center w-full h-96 rounded-lg border bg-muted">
-            <p className="text-muted-foreground">Map API key is missing.</p>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
+export function MapView({ startCoords, destinationCoords }: MapViewProps) {
+  const startPosition: LatLngExpression = startCoords;
+  const destinationPosition: LatLngExpression = destinationCoords;
 
-  const mapSrc = `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(
-    destination
-  )}`;
+  // Create bounds to fit the map to
+  const bounds = new LatLngBounds([startPosition, destinationPosition]);
 
   return (
     <Card>
@@ -38,32 +51,21 @@ export function MapView({ startLocation, destination }: MapViewProps) {
       </CardHeader>
       <CardContent>
         <div className="relative w-full h-96 rounded-lg overflow-hidden border">
-          <iframe
-            width="100%"
-            height="100%"
-            style={{ border: 0 }}
-            loading="lazy"
-            allowFullScreen
-            src={mapSrc}
-          ></iframe>
-          <div className="absolute top-4 left-4 bg-background/80 p-3 rounded-lg shadow-lg max-w-[50%]">
-            <div className="flex items-start gap-2">
-              <MapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-              <div>
-                <p className="text-xs text-muted-foreground">From</p>
-                <p className="font-semibold leading-tight">{startLocation}</p>
-              </div>
-            </div>
-          </div>
-          <div className="absolute bottom-4 right-4 bg-background/80 p-3 rounded-lg shadow-lg text-right max-w-[50%]">
-            <div className="flex items-start gap-2 justify-end">
-              <div className="text-right">
-                <p className="text-xs text-muted-foreground">To</p>
-                <p className="font-semibold leading-tight">{destination}</p>
-              </div>
-              <MapPin className="h-5 w-5 text-destructive mt-0.5 shrink-0" />
-            </div>
-          </div>
+           <MapContainer
+            center={startPosition}
+            zoom={13}
+            scrollWheelZoom={false}
+            style={{ height: '100%', width: '100%' }}
+           >
+            <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            <Marker position={startPosition} icon={startIcon} />
+            <Marker position={destinationPosition} icon={endIcon} />
+            <Polyline positions={[startPosition, destinationPosition]} color="blue" />
+            <ChangeView bounds={bounds} />
+           </MapContainer>
         </div>
       </CardContent>
     </Card>

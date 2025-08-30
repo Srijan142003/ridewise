@@ -11,7 +11,7 @@ import { generateMockRides, PROVIDERS } from "@/lib/data";
 import type { SearchResults } from "@/lib/types";
 import { SearchPanel } from "@/components/search-panel";
 import { ResultsPanel } from "@/components/results-panel";
-import { getSuggestedDestinations } from "@/lib/geocoding";
+import { getSuggestedDestinations, geocode } from "@/lib/geocoding";
 
 export const searchSchema = z.object({
   startLocation: z.string().min(3, "Please enter a valid start location."),
@@ -59,9 +59,16 @@ export function RideFinder() {
     };
 
     try {
-      const [optimalRouteRes, rideTypeRes] = await Promise.all([
+      const [
+        optimalRouteRes,
+        rideTypeRes,
+        startCoords,
+        destinationCoords,
+      ] = await Promise.all([
         getOptimalRoute({ ...commonInput, providers: values.providers }),
         getRideTypeEstimate({ ...commonInput, groupSize: values.groupSize }),
+        geocode(values.startLocation),
+        geocode(values.destination),
       ]);
 
       if (optimalRouteRes.error || rideTypeRes.error) {
@@ -78,7 +85,11 @@ export function RideFinder() {
         rides: mockRides,
         optimalRoute: optimalRouteRes.data,
         rideTypeEstimate: rideTypeRes.data,
-        searchParams: values,
+        searchParams: {
+          ...values,
+          startCoords,
+          destinationCoords,
+        },
       });
     } catch (error) {
       toast({
