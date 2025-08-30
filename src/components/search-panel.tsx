@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormContext } from "react-hook-form";
-import { MapPin, Users, Filter, Sparkles } from "lucide-react";
+import { MapPin, Users, Filter, Sparkles, LocateFixed, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,6 +23,8 @@ import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 import { searchSchema } from "./ride-finder";
 import { PROVIDERS } from "@/lib/data";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 interface SearchPanelProps {
   loading: boolean;
@@ -30,6 +32,55 @@ interface SearchPanelProps {
 
 export function SearchPanel({ loading }: SearchPanelProps) {
   const form = useFormContext<z.infer<typeof searchSchema>>();
+  const [isLocating, setIsLocating] = useState(false);
+  const { toast } = useToast();
+
+  const handleUseMyLocation = () => {
+    setIsLocating(true);
+    if (!navigator.geolocation) {
+      toast({
+        variant: "destructive",
+        title: "Geolocation not supported",
+        description: "Your browser does not support geolocation.",
+      });
+      setIsLocating(false);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        // Simple reverse geocoding placeholder.
+        // In a real app, you'd use a geocoding service.
+        form.setValue("startLocation", `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`, { shouldValidate: true });
+        toast({
+          title: "Location Found!",
+          description: "Your starting point has been set.",
+        });
+        setIsLocating(false);
+      },
+      (error) => {
+        let description = "An unknown error occurred.";
+        if (error.code === error.PERMISSION_DENIED) {
+            description = "Please allow location access to use this feature.";
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+            description = "Your location could not be determined.";
+        }
+        toast({
+          variant: "destructive",
+          title: "Could not get location",
+          description,
+        });
+        setIsLocating(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      }
+    );
+  };
+
 
   return (
     <Card className="lg:sticky lg:top-24">
@@ -50,8 +101,23 @@ export function SearchPanel({ loading }: SearchPanelProps) {
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <FormControl>
-                    <Input className="pl-9" placeholder="e.g., Downtown" {...field} />
+                    <Input className="pl-9 pr-28" placeholder="e.g., Downtown" {...field} />
                   </FormControl>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-8 px-2 text-muted-foreground hover:bg-transparent hover:text-foreground"
+                    onClick={handleUseMyLocation}
+                    disabled={isLocating}
+                  >
+                    {isLocating ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <LocateFixed className="h-4 w-4" />
+                    )}
+                    <span className="ml-2">My Location</span>
+                  </Button>
                 </div>
                 <FormMessage />
               </FormItem>
