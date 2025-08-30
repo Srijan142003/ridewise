@@ -25,11 +25,12 @@ import {
   Clock,
   Sparkles,
   Lightbulb,
+  Map,
 } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { Separator } from "./ui/separator";
 import { Progress } from "./ui/progress";
+import { MapView } from "./map-view";
 
 interface ResultsPanelProps {
   loading: boolean;
@@ -69,7 +70,7 @@ export function ResultsPanel({ loading, results }: ResultsPanelProps) {
 
   return (
     <Tabs defaultValue="all-rides" className="w-full">
-      <TabsList className="grid w-full grid-cols-3">
+      <TabsList className="grid w-full grid-cols-4">
         <TabsTrigger value="all-rides">
           <Car className="mr-2 h-4 w-4" /> All Rides
         </TabsTrigger>
@@ -78,6 +79,9 @@ export function ResultsPanel({ loading, results }: ResultsPanelProps) {
         </TabsTrigger>
         <TabsTrigger value="ride-types">
           <Users className="mr-2 h-4 w-4" /> Ride Types
+        </TabsTrigger>
+        <TabsTrigger value="map-view">
+            <Map className="mr-2 h-4 w-4" /> Map
         </TabsTrigger>
       </TabsList>
 
@@ -186,6 +190,15 @@ export function ResultsPanel({ loading, results }: ResultsPanelProps) {
             </Card>
         ) : <p>No ride type estimations available.</p>}
       </TabsContent>
+
+      <TabsContent value="map-view" className="mt-4">
+        {results.searchParams && (
+            <MapView 
+                startLocation={results.searchParams.startLocation}
+                destination={results.searchParams.destination}
+            />
+        )}
+      </TabsContent>
     </Tabs>
   );
 }
@@ -193,7 +206,8 @@ export function ResultsPanel({ loading, results }: ResultsPanelProps) {
 function LoadingSkeletons() {
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-2 w-full max-w-lg mx-auto">
+      <div className="grid grid-cols-4 gap-2 w-full max-w-xl mx-auto">
+        <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />

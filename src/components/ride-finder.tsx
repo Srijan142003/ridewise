@@ -41,7 +41,11 @@ export function RideFinder() {
   });
 
   const handleLocationUpdate = async (location: string) => {
-    setSuggestions(await getSuggestedDestinations(location));
+    if (location.length > 2) {
+      setSuggestions(await getSuggestedDestinations(location));
+    } else {
+      setSuggestions([]);
+    }
   };
   
   async function onSubmit(values: z.infer<typeof searchSchema>) {
@@ -74,6 +78,7 @@ export function RideFinder() {
         rides: mockRides,
         optimalRoute: optimalRouteRes.data,
         rideTypeEstimate: rideTypeRes.data,
+        searchParams: values,
       });
     } catch (error) {
       toast({

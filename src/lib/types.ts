@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import type { OptimalRouteOutput } from "@/ai/flows/optimal-route-suggestion";
 import type { RideTypeEstimationOutput } from "@/ai/flows/ride-type-estimation";
+import type { searchSchema } from "@/components/ride-finder";
 
 export type MockRide = {
   provider: {
-    id: string;
     name: string;
     icon: React.ComponentType<{ className?: string }>;
   };
@@ -16,4 +17,5 @@ export type SearchResults = {
   rides: MockRide[];
   optimalRoute: OptimalRouteOutput | null;
   rideTypeEstimate: RideTypeEstimationOutput | null;
+  searchParams: z.infer<typeof searchSchema>;
 };
