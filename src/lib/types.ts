@@ -18,5 +18,4 @@ export type SearchResults = {
   optimalRoute: OptimalRouteOutput | null;
   rideTypeEstimate: RideTypeEstimationOutput | null;
   searchParams: z.infer<typeof searchSchema>;
-  mapUrl: string | null;
 };
